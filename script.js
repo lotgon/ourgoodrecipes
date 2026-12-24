@@ -25,14 +25,8 @@ function getButtons() { return Array.from(document.querySelectorAll('.ingredient
 const CATEGORY_PATTERNS = {
   soup: /(?:суп|супы|супчик|минестроне|борщ|бульон|уха)|soup/i,
   salad: /(?:салат|салаты)|salad/i,
-  pie: /(?:пирог|пироги|тарт|тарты|киш)|(?:pie|tart|quiche)/i,
-  cake: /(?:торт|торты|медовик|чизкейк)|(?:cake|cheesecake)/i,
-  cookies: /(?:печенье|печенья|куки|cookie|cookies)/i,
-  porridge: /(?:каша|каши|кашу|кашей|пшенная|пшенная)|porridge/i,
-  pancakes: /(?:блин|блины|блинчики|оладьи)|pancake/i,
-  main: /(?:говядина|индейка|курица|лосось|рыба|тофу|мясо|пельмени)|(?:beef|turkey|chicken|salmon|tofu)/i,
-  side: /(?:гарнир|картофель|картошка|рис с|запеченный картофель|запеченный картофель)|side dish/i,
-  snack: /(?:закуска|закуски|хумус|намазка)|snack/i
+  dessert: /(?:торт|торты|медовик|чизкейк|пирог|пироги|тарт|тарты|киш|печенье|печенья|куки|десерт|сладкое|маффин|кекс|брауни)|(?:cake|cheesecake|pie|tart|quiche|cookie|dessert|muffin|brownie)/i,
+  'first-course': /(?:говядина|индейка|курица|лосось|рыба|тофу|мясо|пельмени|картофель|картошка|рис|запеканка|жаркое)|(?:beef|turkey|chicken|salmon|fish|tofu|meat|potato|rice|main course)/i
 };
 function matchesCategory(card, category) {
   if (category === 'all') return true;
@@ -181,7 +175,7 @@ function bindFilter(button) {
   button.dataset.bound = 'true';
   button.addEventListener('click', function() { selectedType = button.dataset.filter; getButtons().forEach(function(item) { item.classList.toggle('active', item === button); }); render(); });
 }
-function ensurePotatoFilter() { /* Категории блюд заданы в index.html; фильтр по продуктам больше не используется. */ }
+function ensurePotatoFilter() { /* Категории заданы в index.html. */ }
 function splitIngredient(value) { const parts = value.split(' — '); return { name: parts.shift() || value, amount: parts.join(' — ') }; }
 
 function buildPotatoCard(recipe) {
