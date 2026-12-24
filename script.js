@@ -15,7 +15,7 @@ const RECIPE_IDS_BY_TITLE = {
   'Салат с авокадо, яйцом, огурцом, сухариками и хамоном': 'avocado-egg-cucumber-croutons-jamon-salad',
   'Курица с баклажанами, брокколи и сыром': 'chicken-eggplant-broccoli-cheese',
   'Липкий острый тофу с рисом': 'sticky-spicy-tofu-rice',
-  'Хрустящий запечённый картофель': 'crispy-roast-potatoes',
+  'Хрустящий запеченный картофель': 'crispy-roast-potatoes',
   'Овсяный тарт с черникой': 'oat-blueberry-tart',
   'Овсяное печенье без глютена': 'oatmeal-cookies-gluten-free'
 };
@@ -23,16 +23,16 @@ const RECIPE_IDS_BY_TITLE = {
 function getButtons() { return Array.from(document.querySelectorAll('.ingredient-chip')); }
 
 const CATEGORY_PATTERNS = {
-  soup: /\\b(?:суп|супы|супчик|минестроне|борщ|бульон|уха)\\b|soup/i,
-  salad: /\\b(?:салат|салаты)\\b|salad/i,
-  pie: /\\b(?:пирог|пироги|тарт|тарты|киш)\\b|\\b(?:pie|tart|quiche)\\b/i,
-  cake: /\\b(?:торт|торты|медовик|чизкейк)\\b|\\b(?:cake|cheesecake)\\b/i,
-  cookies: /\\b(?:печенье|печенья|куки|cookie|cookies)\\b/i,
-  porridge: /\\b(?:каша|каши|кашу|кашей|пшённая|пшенная)\\b|porridge/i,
-  pancakes: /\\b(?:блин|блины|блинчики|оладьи)\\b|pancake/i,
-  main: /\\b(?:говядина|индейка|курица|лосось|рыба|тофу|мясо|пельмени)\\b|\\b(?:beef|turkey|chicken|salmon|tofu)\\b/i,
-  side: /\\b(?:гарнир|картофель|картошка|рис с|запечённый картофель|запеченный картофель)\\b|side dish/i,
-  snack: /\\b(?:закуска|закуски|хумус|намазка)\\b|snack/i
+  soup: /\b(?:суп|супы|супчик|минестроне|борщ|бульон|уха)\b|soup/i,
+  salad: /\b(?:салат|салаты)\b|salad/i,
+  pie: /\b(?:пирог|пироги|тарт|тарты|киш)\b|\b(?:pie|tart|quiche)\b/i,
+  cake: /\b(?:торт|торты|медовик|чизкейк)\b|\b(?:cake|cheesecake)\b/i,
+  cookies: /\b(?:печенье|печенья|куки|cookie|cookies)\b/i,
+  porridge: /\b(?:каша|каши|кашу|кашей|пшенная|пшенная)\b|porridge/i,
+  pancakes: /\b(?:блин|блины|блинчики|оладьи)\b|pancake/i,
+  main: /\b(?:говядина|индейка|курица|лосось|рыба|тофу|мясо|пельмени)\b|\b(?:beef|turkey|chicken|salmon|tofu)\b/i,
+  side: /\b(?:гарнир|картофель|картошка|рис с|запеченный картофель|запеченный картофель)\b|side dish/i,
+  snack: /\b(?:закуска|закуски|хумус|намазка)\b|snack/i
 };
 function matchesCategory(card, category) {
   if (category === 'all') return true;
