@@ -3,7 +3,7 @@ const count = document.getElementById('recipeCount');
 const empty = document.getElementById('emptyState');
 const recipeList = document.getElementById('recipeList');
 const ingredientFilters = document.getElementById('ingredientFilters');
-let selectedIngredient = 'all';
+let selectedType = 'all';
 let selectedStatus = 'all';
 let selectedRating = 'all';
 const RATING_KEY = 'our-good-recipes-ratings-v1';
@@ -21,6 +21,25 @@ const RECIPE_IDS_BY_TITLE = {
 };
 
 function getButtons() { return Array.from(document.querySelectorAll('.ingredient-chip')); }
+
+const CATEGORY_PATTERNS = {
+  soup: /\\b(?:суп|супы|супчик|минестроне|борщ|бульон|уха)\\b|soup/i,
+  salad: /\\b(?:салат|салаты)\\b|salad/i,
+  pie: /\\b(?:пирог|пироги|тарт|тарты|киш)\\b|\\b(?:pie|tart|quiche)\\b/i,
+  cake: /\\b(?:торт|торты|медовик|чизкейк)\\b|\\b(?:cake|cheesecake)\\b/i,
+  cookies: /\\b(?:печенье|печенья|куки|cookie|cookies)\\b/i,
+  porridge: /\\b(?:каша|каши|кашу|кашей|пшённая|пшенная)\\b|porridge/i,
+  pancakes: /\\b(?:блин|блины|блинчики|оладьи)\\b|pancake/i,
+  main: /\\b(?:говядина|индейка|курица|лосось|рыба|тофу|мясо|пельмени)\\b|\\b(?:beef|turkey|chicken|salmon|tofu)\\b/i,
+  side: /\\b(?:гарнир|картофель|картошка|рис с|запечённый картофель|запеченный картофель)\\b|side dish/i,
+  snack: /\\b(?:закуска|закуски|хумус|намазка)\\b|snack/i
+};
+function matchesCategory(card, category) {
+  if (category === 'all') return true;
+  const text = [card.querySelector('h3')?.textContent || '', card.innerText || '', card.dataset.search || ''].join(' ').toLowerCase().replace(/ё/g, 'е');
+  const pattern = CATEGORY_PATTERNS[category];
+  return !!pattern && pattern.test(text);
+}
 function getCards() { return Array.from(document.querySelectorAll('.recipe-card, .recipe-card-static')); }
 function getRatings() { try { return JSON.parse(localStorage.getItem(RATING_KEY) || '{}'); } catch (error) { return {}; } }
 function saveRatings(ratings) { localStorage.setItem(RATING_KEY, JSON.stringify(ratings)); }
@@ -148,11 +167,11 @@ function render() {
   const query = searchInput.value.toLowerCase().trim(); const ratings = getRatings(); let visible = 0;
   getCards().forEach(function(card) {
     const id = card.dataset.recipeId || ''; const rating = Number(ratings[id] || 0); const tags = (card.dataset.filterTags || '').split(/\s+/);
-    const byIngredient = selectedIngredient === 'all' || card.dataset.main === selectedIngredient || tags.includes(selectedIngredient);
+    const byType = matchesCategory(card, selectedType);
     const byText = query === '' || (card.innerText + ' ' + (card.dataset.search || '')).toLowerCase().includes(query);
     const byStatus = selectedStatus === 'all' || (selectedStatus === 'approved' && card.dataset.approved === 'true') || (selectedStatus === 'try' && card.dataset.try === 'true');
     const byRating = selectedRating === 'all' || (selectedRating === 'none' ? rating === 0 : rating >= Number(selectedRating));
-    const show = byIngredient && byText && byStatus && byRating; card.hidden = !show; if (show) visible += 1;
+    const show = byType && byText && byStatus && byRating; card.hidden = !show; if (show) visible += 1;
   });
   count.textContent = visible === 1 ? '1 рецепт' : visible + ' рецептов'; empty.hidden = visible > 0;
 }
@@ -160,12 +179,9 @@ function render() {
 function bindFilter(button) {
   if (button.dataset.bound === 'true') return;
   button.dataset.bound = 'true';
-  button.addEventListener('click', function() { selectedIngredient = button.dataset.filter; getButtons().forEach(function(item) { item.classList.toggle('active', item === button); }); render(); });
+  button.addEventListener('click', function() { selectedType = button.dataset.filter; getButtons().forEach(function(item) { item.classList.toggle('active', item === button); }); render(); });
 }
-function ensurePotatoFilter() {
-  if (document.querySelector('[data-filter="potato"]')) return;
-  const button = document.createElement('button'); button.className = 'ingredient-chip'; button.type = 'button'; button.dataset.filter = 'potato'; button.innerHTML = '<span class="ingredient-icon">🥔</span><span>Картофель</span>'; ingredientFilters.appendChild(button); bindFilter(button);
-}
+function ensurePotatoFilter() { /* Категории блюд заданы в index.html; фильтр по продуктам больше не используется. */ }
 function splitIngredient(value) { const parts = value.split(' — '); return { name: parts.shift() || value, amount: parts.join(' — ') }; }
 
 function buildPotatoCard(recipe) {
@@ -218,19 +234,15 @@ loadPotatoRecipe();
 loadTryRecipes();
 loadBloggerRecipes();
 
-function bloggerIngredientTags(entry) {
+function bloggerCategoryTags(entry) {
   const text = [entry.title || '', ...(entry.labels || [])].join(' ').toLowerCase().replace(/ё/g, 'е');
   const words = text.match(/[\p{L}]+/gu) || [];
-  const patterns = {
-    broccoli: /^(?:брокколи|броколи|broccoli)$/,
-    avocado: /^(?:авокадо|avocado)$/,
-    eggplant: /^(?:баклажан(?:ы|а|ов|ами|ах|ом|у|е)?|eggplants?|aubergines?)$/,
-    tofu: /^(?:тофу|tofu)$/,
-    beef: /^(?:говядин(?:а|ы|е|у|ой|ою)|говяж(?:ий|ья|ье|ьи|ьего|ьей|ьим|ьими)|beef|boeuf)$/,
-    rice: /^(?:рис|риса|рисом|рису|рисе|rice)$/,
-    potato: /^(?:картофел(?:ь|я|ем|ю|е)|картофельн(?:ый|ая|ое|ые|ого|ой|ым|ыми)|картошк(?:а|и|у|ой|е)|potatoes|potato)$/
-  };
-  return Object.keys(patterns).filter(tag => words.some(word => patterns[tag].test(word)));
+  const categories = [];
+  const categoryText = text + ' ' + words.join(' ');
+  Object.keys(CATEGORY_PATTERNS).forEach(function(category) {
+    if (CATEGORY_PATTERNS[category].test(categoryText)) categories.push(category);
+  });
+  return categories;
 }
 
 async function loadBloggerRecipes() {
@@ -246,7 +258,7 @@ async function loadBloggerRecipes() {
       article.className = 'recipe-card';
       article.dataset.recipeId = entry.id;
       article.dataset.main = 'all';
-      article.dataset.filterTags = bloggerIngredientTags(entry).join(' ');
+      article.dataset.filterTags = bloggerCategoryTags(entry).join(' ');
       article.dataset.search = [entry.title, ...(entry.labels || [])].join(' ').toLowerCase();
       const visual = document.createElement('div'); visual.className = 'recipe-visual';
       const imagePath = (entry.images || []).find(path => /^images\/blogger\/[a-zA-Z0-9_./-]+$/.test(path) && !path.includes('..'));
